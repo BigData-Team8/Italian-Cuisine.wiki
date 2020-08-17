@@ -1,6 +1,6 @@
 ### Application Programming Interfaces (API) Endpoint: http://bigdata2020-api.byteriot.it/api
 
-## 1. GET /api/ingredient/ner
+## 1. GET /ingredient/ner
 
 ### Overview
 
@@ -42,7 +42,7 @@
       "status": "Success or fail: outcome of the API request"
     }
 
-## 2. GET /api/ingredients
+## 2. GET /ingredients
 
 ### Overview
 
@@ -62,7 +62,7 @@
       "status": "Success or fail: outcome of the API request"
     }
 
-## 3. GET /api/recipes-by/ingredient
+## 3. GET /recipes-by/ingredient
 
 ### Overview
 
@@ -243,7 +243,7 @@
       "status": "Success or fail: outcome of the API request"
     }
 
-## 7. GET recipe/by-similarity
+## 7. GET /recipe/by-similarity
 
 ### Overview
 
@@ -255,7 +255,7 @@
 
 | Query string param | Data type | Format | Optional | Description |
 | -------------------|-----------|--------|----------|-------------|
-| id | integer | [0,?] | yes | unique identification number of the entity. |
+| id | integer | | yes | unique identification number of the entity. |
 | threshold | float | [0,1] | yes | similarity threshold (rejects all the results with a score lower than the threshold). |
 | limit | integer | [0,?] | yes | the amount of entities to return. |
 
@@ -298,7 +298,43 @@
       "status": "Success or fail: outcome of the API request"
     }
 
+## 8. GET /categories
 
+### Overview
 
+**Output:** a list containing all the italian cuisine categories classified in our service.
 
+### Response (JSON encoded)
+
+    {
+      "data": {
+        "entities": [
+          "Complete list of alphabetically ordered cuisine categories.
+        ], 
+        "neo4j": {
+          "query": "Raw query performed on Neo4j graph database instance"
+        }
+      }, 
+      "status": "Success or fail: outcome of the API request"
+    }                    
+
+## 9. GET /regions
+
+### Overview
+
+**Output:** a list containing all the italian regions.
+
+### Response (JSON encoded)
+
+    {
+      "data": {
+        "entities": [
+          "Complete list of alphabetically ordered italian regions.
+        ], 
+        "neo4j": {
+          "query": "Raw query performed on Neo4j graph database instance"
+        }
+      }, 
+      "status": "Success or fail: outcome of the API request"
+    }
 
