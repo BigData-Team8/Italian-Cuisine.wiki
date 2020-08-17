@@ -10,32 +10,32 @@
 
 ### Request
 
-| Query string param | Description |
-| -------------------| ----------- |
-| ingredient (string) | a rough string to be filtered by our NER algorithm and matched to our ingredients ontology. |
-| threshold (float) [0,1] | similarity threshold (rejects all the results with a score lower than the threshold). |
-| algorithm (string) [levenshtein,jarowinkler] | string metric to be used to compute the similarity. |
-| limit (integer) [0,10] | the amount of entities to return. |
+| Query string param | Data type | Format | Optional | Description |
+| -------------------|-----------|--------|----------|-------------|
+| ingredient | string | | no | a rough string to be filtered by our NER algorithm and matched to our ingredients ontology. |
+| threshold | float | [0,1] | no | similarity threshold (rejects all the results with a score lower than the threshold). |
+| algorithm | string | (levenshtein,jarowinkler) | no | string metric to be used to compute the similarity. |
+| limit | integer | [0,10] | no | the amount of entities to return. |
 
-### Response
+### Response (JSON encoded)
 
     {
       "data": {
         "entities": [
           {
-            "ingredient": "A matching with our ingredients ontology", 
+            "ingredient": "A corrispodence with our ingredients ontology",
             "score": "[0,1] The 'degree of confidence' of the matching (based on the chosen string similarity algorithm)"
-          },
+          }
         ], 
         "neo4j": {
           "query": "Raw query performed on Neo4j graph database instance"
         }, 
         "ner": {
-          "amount": "'Amount' component of the string provided by the user, computed by our NER algorithm", 
-          "ingredient": "'Ingredient' component of the string provided by the user, computed by our NER algorithm"
+          "amount": "'Amount' component of the input string (full ingredient), computed by our NER algorithm", 
+          "ingredient": "'Ingredient' component of the input string (full ingredient), computed by our NER algorithm"
         }, 
         "request": {
-          "ingredient": "Rough string (ingredient) provided by the user", 
+          "ingredient": "Rough input string (full ingredient)",
           "query_string": "Raw GET query string"
         }
       }, 
@@ -48,7 +48,7 @@
 
 **Output:** the API call returns the complete list of italian cuisine ingredients that are composing our database.
 
-### Response
+### Response (JSON encoded)
 
     {
       "data": {
@@ -61,5 +61,244 @@
       }, 
       "status": "Success or fail: outcome of the API request"
     }
+
+## 3. GET /api/recipes-by/ingredient
+
+### Overview
+
+**Input:** a list of italian cuisine ingredient, expressed in a recognizable and normalized format: previously preprocessed through 1) our NER model 2) our ingredients ontology.
+
+**Output:** a list of entities representing the most similar italian cuisine recipes achievable with the proposed ingredients.
+
+### Request
+
+| Query string param | Data type | Format | Optional | Description |
+| -------------------|-----------|--------|----------|-------------|
+| recipename | string | | yes | a name for the recipe that could be realized with the specified ingredients. |
+| author | string | | yes | the recipe inventor or performer. |
+| ingredients | string | | no | comma separated list of ingredients properly normalized through our ontology. |
+| threshold | float | [0,1] | no | similarity threshold (rejects all the results with a score lower than the threshold). |
+| limit | integer | [0,?] | no | the amount of entities to return. |
+| regionalonly | boolean | (yes,no) | no | if yes, the query will extract the recipes with an explicit indication of its regionality. |
+
+### Response (JSON encoded)
+
+    {
+      "data": {
+        "entities": [
+          {
+            "category": "Recipe category", 
+            "common_ingredients": [
+              "Complete list of ingredients in common between the recipe and the list provided in the request"
+            ], 
+            "id": "Unique identification number of the entity", 
+            "image": "URL of the representing recipe image", 
+            "ingredients": [
+              "Complete list of ingredients belonging to the recipe"
+            ], 
+            "intersection": "Amount of ingredient in common", 
+            "regions": [
+              "List of regions associated with the recipe"
+            ], 
+            "score": "Jaccard similarity score [0,1]" 
+            "title": "Recipe name", 
+            "url": "URL of the original recipe Web page"
+          }
+        ], 
+        "neo4j": {
+          "query": "Raw query performed on Neo4j graph database instance"
+        }, 
+        "request": {
+          "ingredients": "Comma separated list of normalized ingredients",
+          "query_string": "Raw GET query string"
+        }
+      }, 
+      "status": "Success or fail: outcome of the API request"
+    }
+
+## 4. GET /recipes/by-category
+
+### Overview
+
+**Input:** a specific and recognizable italian cuisine category.
+
+**Output:** a list of entities (recipes) belonging to a category.
+
+### Request
+
+| Query string param | Data type | Format | Optional | Description |
+| -------------------|-----------|--------|----------|-------------|
+| category | string | | yes | name of the italian cuisine category. |
+| limit | integer | [0,?] | yes | the amount of entities to return. |
+
+### Response (JSON encoded)
+
+    {
+      "data": {
+        "entities": [
+          {
+            "category": "Recipe category", 
+            "id": "Unique identification number of the entity", 
+            "image": "URL of the representing recipe image",  
+            "ingredients": [
+              "Complete list of ingredients belonging to the recipe"
+            ], 
+            "regions": [
+              "List of regions associated with the recipe"
+            ], 
+            "title": "Recipe name", 
+            "url": "URL of the original recipe Web page"
+          }
+        ], 
+        "neo4j": {
+          "query": "Raw query performed on Neo4j graph database instance"
+        }, 
+        "request": {
+          "category": "Requested recipe category", 
+          "query_string": 
+        }
+      }, 
+      "status": "Success or fail: outcome of the API request"
+    }
+
+## 5. GET /recipes/by-region
+
+### Overview
+
+**Input:** an italian region.
+
+**Output:** a list of typical cuisine recipe belonging to the requested region.
+
+### Request
+
+| Query string param | Data type | Format | Optional | Description |
+| -------------------|-----------|--------|----------|-------------|
+| region | string | | yes | name of the italian region. |
+| limit | integer | [0,?] | yes | the amount of entities to return. |
+
+### Response (JSON encoded)
+
+    {
+      "data": {
+        "entities": [
+          {
+            "category": "Recipe category", 
+            "id": "Unique identification number of the entity", 
+            "image": "URL of the representing recipe image",  
+            "ingredients": [
+              "Complete list of ingredients belonging to the recipe"
+            ], 
+            "regions": [
+              "List of regions associated with the recipe"
+            ],
+            "title": "Recipe name", 
+            "url": "URL of the original recipe Web page"
+          }
+        ], 
+        "neo4j": {
+          "query": "Raw query performed on Neo4j graph database instance"
+        }, 
+        "request": {
+          "query_string": "Raw GET query string",
+          "region": "Requested recipe region"
+        }
+      }, 
+      "status": "Success or fail: outcome of the API request"
+    }
+
+## 6. GET /recipes/by-users
+
+### Overview
+
+**Output:** a list of recipes, and their ingredients, defined by the users during their similarity requests.
+
+### Request
+
+| Query string param | Data type | Format | Optional | Description |
+| -------------------|-----------|--------|----------|-------------|
+| limit | integer | [0,?] | yes | the amount of entities to return. |
+
+### Response (JSON encoded)
+
+    {
+      "data": {
+        "entities": [
+          {
+            "author": "Author of the recipe",
+            "id": "Unique identification number of the entity",
+            "ingredients": [
+              "Complete list of ingredients belonging to the recipe"
+            ], 
+            "title": "Recipe name"
+          }
+        ], 
+        "neo4j": {
+          "query": "Raw query performed on Neo4j graph database instance"
+        }, 
+        "request": {
+          "query_string": "Raw GET query string",
+          "region": "Requested recipe region"
+        }
+      }, 
+      "status": "Success or fail: outcome of the API request"
+    }
+
+## 7. GET recipe/by-similarity
+
+### Overview
+
+**Input:** a recipe from which calculate and extract similar recipes.
+
+**Output:** a list of recipes, with their ingredients, and their similarities with the input/source recipe.
+
+### Request
+
+| Query string param | Data type | Format | Optional | Description |
+| -------------------|-----------|--------|----------|-------------|
+| id | integer | [0,?] | yes | unique identification number of the entity. |
+| threshold | float | [0,1] | yes | similarity threshold (rejects all the results with a score lower than the threshold). |
+| limit | integer | [0,?] | yes | the amount of entities to return. |
+
+### Response (JSON encoded)
+
+    {
+      "data": {
+        "entities": [
+          {
+            "category": "Recipe category", 
+            "common_ingredients": [
+              "Complete list of ingredients in common between the source and destination recipe"
+            ], 
+            "id": "Unique identification number of the entity", 
+            "image": "URL of the representing recipe image",
+            "ingredients": [
+              "Complete list of ingredients belonging to the destination recipe"
+            ], 
+            "intersection": "Amount of ingredient in common",
+            "regions": [
+              "List of regions associated with the recipe"
+            ], 
+            "score": "Jaccard similarity score [0,1]",
+            "src_ingredients": [
+              "Complete list of ingredients belonging to the source recipe"
+            ], 
+            "src_recipe": "The name of the source recipe used to perform the similarity search", 
+            "title": "Recipe name", 
+            "url": "URL of the original recipe Web page"
+          }
+        ]
+        "neo4j": {
+          "query": "Raw query performed on Neo4j graph database instance"
+        }, 
+        "request": {
+          "query_string": "Raw GET query string",
+          "region": "Requested recipe region"
+        }
+      }, 
+      "status": "Success or fail: outcome of the API request"
+    }
+
+
+
 
 
