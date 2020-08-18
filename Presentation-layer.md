@@ -346,7 +346,7 @@ The API has been developed using a lightweight technology: Flask, a WSGI "micro"
       "status": "Success or fail: outcome of the API request"
     }
 
-## 10. POST /ner-feedback
+## 10. POST /ingredient/ner-feedback
 
 ### Overview
 
