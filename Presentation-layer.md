@@ -20,7 +20,7 @@ The API has been developed using a lightweight technology: Flask, a WSGI "micro"
 
 | Query string param | Data type | Format | Optional | Description |
 | -------------------|-----------|--------|----------|-------------|
-| ingredient | string | | no | a rough string to be filtered by our NER algorithm and matched to our ingredients ontology. |
+| ingredient | string | | no | a raw string to be filtered by our NER algorithm and matched to our ingredients ontology. |
 | threshold | float | [0,1] | no | similarity threshold (rejects all the results with a score lower than the threshold). |
 | algorithm | string | (levenshtein,jarowinkler) | no | string metric to be used to compute the similarity. |
 | limit | integer | [0,10] | no | the amount of entities to return. |
@@ -43,7 +43,7 @@ The API has been developed using a lightweight technology: Flask, a WSGI "micro"
           "ingredient": "'Ingredient' component of the input string (full ingredient), computed by our NER algorithm"
         }, 
         "request": {
-          "ingredient": "Rough input string (full ingredient)",
+          "ingredient": "Raw input string (full ingredient)",
           "query_string": "Raw GET query string"
         }
       }, 
@@ -345,5 +345,35 @@ The API has been developed using a lightweight technology: Flask, a WSGI "micro"
       }, 
       "status": "Success or fail: outcome of the API request"
     }
+
+## 10. POST /ner-feedback
+
+### Overview
+
+This feature is aimed at receive feedback from users, in a "crowdsourcing" perspectve). In particular it might happen when a named entity recognition task is not correctly performed by our model and an user wants to freely contribute.
+
+**Input:** a triplet of strings composed by: 1) a string representing an ingredient expressed in raw form 2) a user defined suggestion about the ingredient component of that raw string 3) a user defined suggestion about the amount component of that raw string.
+
+**Output:** just an echo of the input provided and a status representing the outcome of the performed task.
+
+### Request
+
+| Query string param | Data type | Format | Optional | Description |
+| -------------------|-----------|--------|----------|-------------|
+| raw | string | | yes | string representing a raw ingredient expressed in raw form |
+| ingredient | string | | yes | ingredient component of that raw string |
+| amount | string | | yes | amount component of that raw string |
+
+### Response (JSON encoded)
+
+    result = {
+      "data": {
+        "raw": "Echo of the input string"
+        "ingredient": "Echo of the input string",
+        "amount": "Echo of the input string"
+      },
+      "status": "Success or fail: outcome of the API request"
+    }
+
 
 # Web Platform
