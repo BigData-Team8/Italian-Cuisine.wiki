@@ -1,0 +1,56 @@
+# Tools & technologies
+## System’s infrastructure
+We built up a remote shared environment with the aim to coordinate and share our work, to execute some stages of the pipeline, also hosting some services (e.g. the API layer). The environment is composed of 3 virtual machines (equipped with GNU/Linux Debian 10 Buster) hosted on a small Proxmox Virtual Environment cluster (4 physical machines). Each virtual machine has 4 virtual CPU cores, 8GB of RAM and 20GB of secondary storage on SSD disk. Each server is easily accessible from remote through a VPN connection.
+
+### Design decision
+Why did we decide to implement and configure and deploy applications and services from scratch? 
+
+The first reason is purely of a learning nature. We have knowledge of managing GNU/Linux server and network architectures, so we happily accepted the challenge. We are aware of any limitations, both in terms of available computational resources, and in terms of any configuration inefficiency. However, it seemed like a small price to pay in order to touch the infrastructural component directly.
+The second reason, however, concerns the absence of the Apache suite applications that we decided to use for free accessible in the cloud as a service. The only exception is Kafka: [Cloud Karafka](https://www.cloudkarafka.com/) offers a free plan composed by max 5 topics, max 10MB per topic, max 28 days retention; nevertheless we needed more resources.
+
+![Working_environment](https://user-images.githubusercontent.com/8920828/90488225-df116280-e13b-11ea-9b72-4725a0d40a18.png)
+
+## Apache Nutch
+We initially tried to approach the crawling/scraping activity from almost 2 perspectives. We firstly used [Octoparse](https://www.octoparse.com/) a free and powerful Web scraping tool, highly configurable through a graphical user interface. At the same time we did some tests with [Scrapy](https://scrapy.org/), a free and open-source Web-crawling framework written in Python. However, we finally opted to use Apache Nutch, a stable, production ready Web crawler, highly extensible and scalable: today it is often called "the gold standard of web crawling". Nutch can run as a standalone instance on independent machines (the solution that we used), but gains a lot of its strength from running in a Hadoop cluster. Its large adoption, the wide availability of plugins and the high flexibility in terms of integration with other services (e.g. Apache Solr, Apache Kafka, etc.), are the main reasons we chose Apache Nutch for our project.
+
+* **Decoupling.** Basically Apache Nutch performs the crawling activity only; it means that the scraping activity can be delegated to a separated stage of the pipeline (exactly as we did).
+* **Integrability.** Apache Nutch comes with a wide set of plugins to communicate with external services (e.g. writes crawled data to a specific indexing backends such as Apache Solr, Elasticsearch, etc).
+* **Extensibility.** Plugins allow anyone to extend the functionality of Nutch simply by writing their own implementation of a given interface. We wrote our own plugins (in Java) in order to extract the raw HTML content of each crawled page, also supporting its publishing on a Kafka topic.
+
+## Apache Solr
+Solr is an open source full text search framework. With Solr we can search pages acquired by Nutch. We did not use all its potential; in particular, our main use cases were the monitoring of crawling activities, the full-text search for diagnostic and data exploratory purposes. Apache Nutch supports Solr out-the-box, simplifying Nutch-Solr integration.
+Solr comes with a REST-like JSON APIs that make it easy to use from any programming language and a Web-based UI.
+
+![Apache_Solr_GZ](https://user-images.githubusercontent.com/8920828/90491363-1e41b280-e140-11ea-9a59-34a979d87a13.png)
+
+## Apache Kafka
+Apache Kafka is an open-source stream-processing software. We adopted this solution also due to its integrability with Apache Nutch. The Web crawling activity is published (indexed) by Nutch to a Kafka topic, allowing the next pipeline stage (the scraping activity, in our case) to subscribe to the stream of records in order to consume the raw data.
+
+Using all 3 Debian Linux virtual machines available in our Proxmox environment, we experimented with the deployment of a Kafka cluster. It was quite hard in terms of configuration, but we finally ended-up with a real fault-tolerance distributed streaming platform. We switched off the retention period deadline (the default value is 1 week), stretching the durability into persistency. It allowed us to use Kafka as an intermediate layer of persistence during the 3 months working period and, most of also, to "move" the data between the various stages of the pipeline.
+
+In order to graphically explore the content of the Kafka cluster we used the Web UI "Kafdrop" even if most of the communication was performed with the Kafka's command line tools and, programmatically, with Python.
+
+![Kafdrop_head](https://user-images.githubusercontent.com/8920828/90494265-9a89c500-e143-11ea-8b95-19b23eff28da.png)
+![Kafdrop_topics](https://user-images.githubusercontent.com/8920828/90494279-9d84b580-e143-11ea-81e2-f293a05efdac.png)
+
+Ad-hoc Python programming and third-party libraries
+	We decided to develop some stages of our pipeline directly in Python, thanks to its versatility and the wide availability of libraries and tools. Here is a brief overview of the main libraries used.
+Beautiful Soap: a Python package for parsing HTML and XML documents. All the scraping activities have been performed thanks to this library. 
+spaCy: an open-source software library for advanced natural language processing. We trained our model with spaCy with the aim of recipes’ ingredient normalization and extraction. 
+Kafka-python: Python client for the Apache Kafka distributed stream processing system. We used this library as a communication layer with our Kafka cluster. 
+
+
+Bash Script
+	..
+
+Neo4J
+	Work in progress ;-)
+
+Libraries:
+APOC
+Neo4j Streams - Sink: Kafka → Neo4j
+Neo4j Graph Data Science
+Redis
+	Work in progress ;-)
+Git
+	Work in progress ;-)
