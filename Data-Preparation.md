@@ -104,6 +104,8 @@ The test set has been used in order to test the accuracy of the NER model. The o
 8. Post processing through Python script. During this phase we applied additional filters for cleaning and fixing the incorrect ingredient names, e.g.: removal of prepositions (di aceto balsamico), unrecognized amounts (500gr riso), useless adjectives (abbondante pecorino), stopwords (freschissimo, poco, medio, grosso, etc.). We also split conditional ingredients (e.g.: “ricotta salata dura o pecorino”) selecting the first choice. Analysing more in depth the result we observed a number of incorrect ingredients higher than 498 (as expected from the test set evaluation). The post processing script removed 97 unclear ingredients and modified 1041 of them.
 9. The last phase implied an intervention by hand in order to further and definitively refine the list of ingredients. We manually removed 75 inconsistent or meaningless ingredients (e.g.: “quadrucci o secchi”, “mix e datterino”, “vasetti”, etc.); finally we modified 1296 ingredients by hand, in order to fix the latest marginal inaccuracies (e.g.: from “bianchi di scarola” to “scarola”; from “buon brodo” to “brodo”). These operations also implied the convergence of 944 ingredients to other similar and clearer ones. We definitely remained with 4230 clean ingredients.
 
+Let's see few examples of this "chain" of transformation through our NER model:
+![NER](https://user-images.githubusercontent.com/55547136/90531836-d38f5d00-e176-11ea-8c57-b4a7250c0ab1.PNG)
 
 _Giallo Zafferano_
 
@@ -119,19 +121,6 @@ _Ricette Regionali_
 5. The last phase implied an intervention by hand in order to further and definitively refine the list of ingredients. We manually modified 173 ingredients by hand, in order to fix the latest errors. The operations described in this and in the previous step also implied the convergence of about 1400 ingredients to other similar and clearer ones.
 
 We definitely remained with 741 clean ingredients.
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 ### 3) ADDED NORMALIZED INFORMATION ABOUT THE TYPE OF DISH 
