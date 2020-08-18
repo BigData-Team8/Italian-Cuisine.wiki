@@ -51,11 +51,20 @@ Each key-value pair represents, in the "key" component, the string to be process
 ## Bash Script
 
 ## Neo4J
-Libraries:
 
-* APOC
+Why the choice of a graph database? Based on the data available and based on the final purposes of the project, we felt that a type of Database based on an internal representation in the form of an Entity-Relationship model was the most correct for our needs. In fact, a peculiarity of a Graph Database (GDB) is to save nodes and relationships in memory in the same way, and therefore to query relationships is an efficient operation. 
+Being motivated by the goal, in the first place, to create a map of the recipes and ingredients of Italian cuisine, also on a regional basis, it was therefore necessary to implement an atomic breakdown of our initial data, consisting only in recipes. After identifying the main entities of our E-R model, the creation of relationships between these atomic elements was a simple operation that helped us in all subsequent actions. 
+
+To these elements more about the meaning of the domain context, our choice was also supported by a series of tools inherent in Neo4j that helped us in its integration within our pipeline. Specifically, here are the tools that were used:
+
+* APOC library;
 * Neo4j Streams - Sink: Kafka → Neo4j
-* Neo4j Graph Data Science
+* Neo4j Graph Data Science Library
+* Cypher query language
+
+This is the E-R model we implemented in Neo4j, taking the data from Kafka cluster:
+
+
 
 ## Git
 
