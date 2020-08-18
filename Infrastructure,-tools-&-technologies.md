@@ -1,4 +1,3 @@
-# Tools & technologies
 ## System’s infrastructure
 We built up a remote shared environment with the aim to coordinate and share our work, to execute some stages of the pipeline, also hosting some services (e.g. the API layer). The environment is composed of 3 virtual machines (equipped with GNU/Linux Debian 10 Buster) hosted on a small Proxmox Virtual Environment cluster (4 physical machines). Each virtual machine has 4 virtual CPU cores, 8GB of RAM and 20GB of secondary storage on SSD disk. Each server is easily accessible from remote through a VPN connection.
 
@@ -8,7 +7,7 @@ Why did we decide to implement and configure and deploy applications and service
 The first reason is purely of a learning nature. We have knowledge of managing GNU/Linux server and network architectures, so we happily accepted the challenge. We are aware of any limitations, both in terms of available computational resources, and in terms of any configuration inefficiency. However, it seemed like a small price to pay in order to touch the infrastructural component directly.
 The second reason, however, concerns the absence of the Apache suite applications that we decided to use for free accessible in the cloud as a service. The only exception is Kafka: [Cloud Karafka](https://www.cloudkarafka.com/) offers a free plan composed by max 5 topics, max 10MB per topic, max 28 days retention; nevertheless we needed more resources.
 
-![Working_environment](https://user-images.githubusercontent.com/8920828/90488225-df116280-e13b-11ea-9b72-4725a0d40a18.png)
+![Environment](https://user-images.githubusercontent.com/8920828/90496591-52b86d00-e146-11ea-9dc5-8e155a193482.png)
 
 ## Apache Nutch
 We initially tried to approach the crawling/scraping activity from almost 2 perspectives. We firstly used [Octoparse](https://www.octoparse.com/) a free and powerful Web scraping tool, highly configurable through a graphical user interface. At the same time we did some tests with [Scrapy](https://scrapy.org/), a free and open-source Web-crawling framework written in Python. However, we finally opted to use Apache Nutch, a stable, production ready Web crawler, highly extensible and scalable: today it is often called "the gold standard of web crawling". Nutch can run as a standalone instance on independent machines (the solution that we used), but gains a lot of its strength from running in a Hadoop cluster. Its large adoption, the wide availability of plugins and the high flexibility in terms of integration with other services (e.g. Apache Solr, Apache Kafka, etc.), are the main reasons we chose Apache Nutch for our project.
@@ -33,24 +32,31 @@ In order to graphically explore the content of the Kafka cluster we used the Web
 ![Kafdrop_head](https://user-images.githubusercontent.com/8920828/90494265-9a89c500-e143-11ea-8b95-19b23eff28da.png)
 ![Kafdrop_topics](https://user-images.githubusercontent.com/8920828/90494279-9d84b580-e143-11ea-81e2-f293a05efdac.png)
 
-Ad-hoc Python programming and third-party libraries
-	We decided to develop some stages of our pipeline directly in Python, thanks to its versatility and the wide availability of libraries and tools. Here is a brief overview of the main libraries used.
-Beautiful Soap: a Python package for parsing HTML and XML documents. All the scraping activities have been performed thanks to this library. 
-spaCy: an open-source software library for advanced natural language processing. We trained our model with spaCy with the aim of recipes’ ingredient normalization and extraction. 
-Kafka-python: Python client for the Apache Kafka distributed stream processing system. We used this library as a communication layer with our Kafka cluster. 
+## Ad-hoc Python programming and third-party libraries
+We decided to develop almost the whole stages of our pipeline directly in Python, thanks to its versatility and the wide availability of libraries and tools. This means that each stage of the pipeline is composed by one single or, most frequently, a set of Python scripts. We do not create an automatic chain of execution between the various scripts. It means that for the computation of each task a specific script (or a set of them) has to be manually run. At the same, the execution environment (e.g. the Apache services that we deployed) has to be perfectly tuned in order to correctly fits with the tasks that have to be perfomed.
 
+Here is a brief overview of the main libraries used.
 
-Bash Script
-	..
+* **Beautiful Soup:** a Python package for parsing HTML and XML documents. All the scraping activities have been performed thanks to this library. 
+* **spaCy:** an open-source software library for advanced natural language processing. We trained our model with spaCy with the aim of recipes' ingredients normalization and named entity extraction. 
+* **Kafka-python:** Python client for the Apache Kafka distributed stream processing system. We used this library as a communication layer with our Kafka cluster.
+* **Neo4j GraphDatabase:** we used this library in order to communicate with our Neo4j graph database instance.
 
-Neo4J
-	Work in progress ;-)
+## Redis
+Redis is an open source in-memory data structure store, used as a database, cache and message broker. We used Redis, in particular during the cleaning / normalization phase of the ingredients as layer of persistency to store the intermediate processing steps output.
+Each key-value pair represents, in the "key" component, the string to be processed, input of the specific processing phase; the "value" component represents the output of that computation. Several processing steps can be easily correlated and sequenced one after the other. Starting from a raw input string (a raw ingredient of a recipe, in our case), it is possible to reconstruct the processing chain thanks to a sequence of queries with the appropriate keys (e.g. the output of the first query becomes the input of the next one).
 
+## TODO
+
+## Bash Script
+
+## Neo4J
 Libraries:
-APOC
-Neo4j Streams - Sink: Kafka → Neo4j
-Neo4j Graph Data Science
-Redis
-	Work in progress ;-)
-Git
-	Work in progress ;-)
+
+* APOC
+* Neo4j Streams - Sink: Kafka → Neo4j
+* Neo4j Graph Data Science
+
+## Git
+
+## MORE?
