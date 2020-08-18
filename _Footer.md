@@ -1,0 +1,1 @@
+<a name="footnote1">1</a>: Some ideas have been taken from the Master’s thesis of Laura Ana Maria Bostan, Ingredient-driven Recipe Generation Using Neural and Distributional Models, 2017, available at <https://arxiv.org/pdf/1611.01628.pdf>
