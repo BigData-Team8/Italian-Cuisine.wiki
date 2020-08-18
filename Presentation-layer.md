@@ -1,4 +1,12 @@
-### Application Programming Interfaces (API) Endpoint: http://bigdata2020-api.byteriot.it/api
+## A quick overview
+With the aim of making the elaborated results available to users, we developed 2 presentation components:
+1. [API](#API)
+2. [Web platform](#Web-platform)
+
+We consciously decoupled the two components. On the one hand, a lightweight API able to communicated directly with the Neo4j graph database instance (locally hosted on the same environment). On the other hand, we decided to develop a complete Web platform in order to easily intercept common Internet users.
+
+# API
+The API has been developed using a lightweight technology: Flask, a WSGI "micro" Web application framework written in Python. to use a lightweight technology.
 
 ## 1. GET /ingredient/ner
 
@@ -338,3 +346,4 @@
       "status": "Success or fail: outcome of the API request"
     }
 
+# Web Platform
