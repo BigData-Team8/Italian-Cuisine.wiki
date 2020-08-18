@@ -1,9 +1,11 @@
 After extracting the recipes, related to the 3 different websites, it was obviously necessary to normalize the salient information among the datasets. This Data Transformation phase has been implemented following 3 objectives: 
 1. add information, where possible, about recipe regionality; 
 2. uniform the extracted ingredients, building a kind of ontology;
-3. add and standardize the information regarding the type of dish.
+3. add and standardize the information regarding the type of dish and other adding informations.
 
 Now let's look at every single point.
+
+***
 
 ### 1) DANDELION APIs: ENTITY EXTRACTION
 To increase the number of regional recipes at our disposal, we decided to follow the path of entity extraction through the DANDELION.EU APIs. We have provided the latter with a description of the recipe, which is the only part in which there are references to its possible regionality. This entity extraction of unstructured data was implemented on the giallozafferano.it and cucchiaio.it datasets and not on the third, as ricetteregionali.net already provided this info in a structured way for each recipe. 
@@ -14,7 +16,7 @@ After some tests to adequately set the confidence interval of the extracted enti
     
     for recipe in final:
 
-        if cont == 950:
+        if cont == 1000:
             ind += 1      #when 1000 calls are get, the next token will be used
             cont = 0
 
@@ -39,41 +41,14 @@ After some tests to adequately set the confidence interval of the extracted enti
                     if find:
                         break
 
-
 ```
 
 After that, it was obviously necessary to standardize the names of the 20 regions on the 3 datasets, being these sometimes expressed differently. Each recipe with at least one associated region was then given the property of Italian nationality. 
 
 We chose this path purely for semantic reasons, wanting to consider as Italian recipes not all recipes that can be associated in some way with Italian ingredients, but only recipes that are part of the regional food and wine culture. 
 
-```python
-    
-    final = data[:]
-    cont = 0
-    for recipe in final:
-        if "region" in recipe["main"]:
-            for region in recipe["main"]["region"]:
-                for label in regions:
-                    find = False
-                    new = label.replace("-", " ")
-                    score = nltk.edit_distance(region.lower(), new.lower())
-                    if (score < 3):
-                        find = True
-                        recipe["main"]["region"].append(label)
-                        recipe["main"]["region"].remove(region)
-                    if find:
-                        break
-            recipe["main"]["regions"].extend(recipe["main"]["region"])
-            del recipe["main"]["region"]
-        recipe["main"]["regionality"] = list(set(recipe["main"]["regions"]))
-        del recipe["main"]["regions"]
+***
 
-        recipe["main"]["nationality"] = []
-        del recipe["main"]["nation"]
-        if len(recipe["main"]["regionality"]) > 0:
-            recipe["main"]["nationality"].append("Italy")
-
-```
 ### 2) INGREDIENTS NORMALIZATION AND ONTOLOGY CREATION
 
 At this point it was necessary to create uniformity between the ingredients, in order to do the next work. We addressed this step on 3 levels: 
@@ -84,7 +59,6 @@ At this point, every single recipe has been updated with a "ingredients_def" lis
 
 This step of Data Preparation was the most challenging part, because of the different datasets and so a necessity of uniformity for the next steps. Here is what we have done on the separate data.
 
-***
 
 **Ingredients normalization**
 
@@ -123,74 +97,21 @@ _Ricette Regionali_
 We definitely remained with 741 clean ingredients.
 
 
+**Ingredients Merging**
+
+After the normalization phase we decided to firstly merge Cucchiaio and GialloZafferano ingredient sets, ending up with a dataset composed of 4757 unique ingredients (575 ingredients were in common between both sets). We subsequently also integrated the Ricette Regionali’s ingredients, ending up with a unique dataset composed of 4919 unique ingredients (162 ingredients were in common between Ricette Regionali and the other two).
+
+The number was still high. Computing the frequency of each ingredient, we observed that some of them shared the same root and, in addition, they comes with further terms expressing specific peculiarities (e.g.: zucchine, zucchine bianche, zucchine scure, zucchine novelle, etc.). Starting from this consideration we develop a Python script able to suggest, for each ingredient, a clue based on the most similar and frequent ingredient, resulting in a decrease of 2648 erroneous or redundant ingredients (from 4920 to 2272). The next phase involves a manual refinement, working on semantic similarities and ingredient disambiguation, passing from 2272 to 1536 ingredients with a “by-hand intervention rate” equals to 37%. We finally computed the Levenshtein distance between each pair of ingredients, with the aim of evaluating further similarities. We opted for the deletion of normalized ingredients with a token frequency <= 2, because, after the by-hand refinement done in the previous step, we noticed that 90% of these ingredients where not correct or semantically irrelevant. In addition, it was fundamental for us to have pure ingredients, present in all the 3 datasets, for the further data transformation on recipes' redundancy, and so it was useless having ingredients token with a frequency less than 3. 
+Finally we remained with **986 pure ingredients**, which form a sort of ontology in our scenario.
+
+***
+
 ### 3) ADDED NORMALIZED INFORMATION ABOUT THE TYPE OF DISH 
 We wanted to associate with each recipe the corresponding type of dish, in a uniform way among the 3 datasets. We summarized all the types of dish extracted within 13 macro-categories, associating with each recipe the respective category, that is, type of dish.
 
 Finally, the latest changes have been made to refine some elements related to the giallozafferano.it dataset, relative to: kcal, score and reviews of each recipe.
 
 ```python
-
-    #CUCCHIAIO CATEGORY
-
-    import json
-    import pandas as pd
-    from collections import Counter
-
-
-
-    with open(path+"Cucchiaio-freq2.json", encoding="utf8") as file:
-        data1 = json.load(file)
-
-    final1 = data1[:]
-
-    for recipe in final1:
-        del recipe["main"]["type"]
-        find = False
-        recipe["main"]["type"] = []
-
-        if "categories" in recipe["main"]:
-            for el in recipe["main"]["categories"]:
-                for key in dizionario:
-                    if el.lower() in dizionario[key]:
-                        find = True
-                        recipe["main"]["type"].append(key)
-                    if find:
-                        break
-                if find:
-                    break
-
-        if find:
-            continue      
-
-        for el in recipe["main"]["keywords"]:
-            for key in dizionario:
-                    if el.lower() in dizionario[key]:
-                        find = True
-                        recipe["main"]["type"].append(key)
-                    if find:
-                        break
-            if find:
-                break
-
-        if find:
-            continue
-
-        if "tags" in recipe["main"]:
-            for el in recipe["main"]["tags"]:
-                for key in dizionario:
-                    if el.lower() in dizionario[key]:
-                        find = True
-                        recipe["main"]["type"].append(key)
-                    if find:
-                        break
-                if find:
-                    break
-
-    with open(path+'Cucchiaio_final.json', 'w', encoding = "utf8") as outfile:
-        json.dump(final1, outfile, indent = 2, ensure_ascii = False)     
-
-***
-
 
     import json
 
@@ -214,9 +135,7 @@ Finally, the latest changes have been made to refine some elements related to th
 
 
     for recipe in final:
-        cont += 1
         if "rating" in recipe["main"]:
-            mod += 1
             recipe["main"]["reviews"] = int(str(recipe["main"]["rating"][1]).strip())
 
             try:
@@ -236,3 +155,5 @@ The extracted and transformed data has been given to Kafka.
 At this point, the data has been standardized in their relevant information. One last problem persists, which for pipeline design reasons, we decided to perform directly on Neo4j, taking advantage of its Graph Data Science Library. 
 
 What remains to be solved is of course the redundancy of the recipes: having been extracted from 3 different sources, there are repeated recipes and therefore must be identified and eliminated and then be able to proceed to the phase of EDA, regional clustering and final layer, on the prediction of regionality and culinary suggestions given to the user on the basis of recipes provided.
+
+So, in this first step of data transformation we focused on Ingredients. In the second data transformation step we focued on Recipes.
