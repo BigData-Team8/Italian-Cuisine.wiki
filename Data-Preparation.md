@@ -98,7 +98,7 @@ _Ricette Regionali_
 We definitely remained with 741 clean ingredients.
 
 
-**Ingredients Merging**
+**Ingredients Merging - Creation of an ontology**
 
 After the normalization phase we decided to firstly merge Cucchiaio and GialloZafferano ingredient sets, ending up with a dataset composed of 4757 unique ingredients (575 ingredients were in common between both sets). We subsequently also integrated the Ricette Regionali’s ingredients, ending up with a unique dataset composed of 4919 unique ingredients (162 ingredients were in common between Ricette Regionali and the other two).
 
