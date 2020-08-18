@@ -63,7 +63,7 @@ To these elements more about the meaning of the domain context, our choice was a
 * Cypher query language
 
 This is the E-R model we implemented in Neo4j, taking the data from Kafka cluster:
-
+![E-R Map](https://user-images.githubusercontent.com/55547136/90525557-b0ad7a80-e16f-11ea-95ea-afd2a5671d40.PNG)
 
 
 ## Git
