@@ -63,6 +63,7 @@ This step of Data Preparation was the most challenging part, because of the diff
 **Ingredients normalization**
 
 _Cucchiaio_
+
 In our initial crawl of the dataset, ingredients in Cucchiaio’s recipes did not follow a common scheme; as such, they were noisy and often contained typos. To resolve that disambiguation issue, we employed standard NLP-based pre and post processing techniques on the one hand, and more sophisticated Named Entity Recognition on the other.
 
 The basic steps of the normalization phase of Cucchiaio’s ingredients.
