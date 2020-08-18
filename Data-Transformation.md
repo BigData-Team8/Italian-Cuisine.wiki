@@ -154,39 +154,6 @@ Finally, the latest changes have been made to refine some elements related to th
     with open(path+'Cucchiaio_final.json', 'w', encoding = "utf8") as outfile:
         json.dump(final1, outfile, indent = 2, ensure_ascii = False)     
 
-    #GIALLOZAFFERANO CATEGORY
-
- 
-    for recipe in final:
-        del recipe["main"]["type"]
-        find = False
-        recipe["main"]["type"] = []
-
-        if "categories" in recipe["main"]:
-            for el in recipe["main"]["categories"]:
-                for key in dizionario:
-                    if el.lower() in dizionario[key]:
-                        find = True
-                        recipe["main"]["type"].append(key)
-                    if find:
-                        break
-                if find:
-                    break
-
-        if find:
-            continue
-
-        for el in recipe["main"]["keywords"]:
-            for key in dizionario:
-                    if el.lower() in dizionario[key]:
-                        find = True
-                        recipe["main"]["type"].append(key)
-                    if find:
-                        break
-            if find:
-                break
-
-
 ***
 
 
