@@ -1,4 +1,4 @@
 ### Pipeline Overview
 Before proceeding into a more detailed explanation of the tools used, here is a general representation of our pipeline:
 
-![pipeline (2)](https://user-images.githubusercontent.com/55547136/90629231-4e13b780-e21f-11ea-9229-191731329755.jpg)
+![pipeline](https://user-images.githubusercontent.com/8920828/90645057-c71e0980-e235-11ea-92bf-f230cecd80e2.png)
